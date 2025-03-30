@@ -2,119 +2,137 @@ import React, { useState } from "react";
 import "../style/AddProducts.css";
 
 import { v4 as uuidv4 } from 'uuid';
+import axios from "axios";
 
 
-const AddProducts = ({crearProductos}) => {
-  
+const AddProducts = ({ crearProductos }) => {
   const [products, setProducts] = useState({
-    nombre: "",
-    precio: "",
-    cantidad: "",
-    descripcion: "",
+    name: "",
+    price: "",
+    quantity: "",
+    description: ""
   });
-   console.log("Producto sin cambios"+ products);
+
   const [error, setError] = useState(false);
 
   const actualizarEstado = (e) => {
-    setProducts({
-      ...products,
-      [e.target.name]: e.target.value
-    });
-  }
+    const { name, value, type } = e.target;
 
-  const {nombre, cantidad, precio,descripcion} = products;
+  setProducts({
+    ...products,
+    [name]: type === "number" ? Number(value) : value,
+  });
+  };
 
-  const submitProducto = (e) =>{
+
+ 
+  const { name, price, quantity, description } = products;
+
+  const submitProducto = async (e) => {
+    const t = localStorage.getItem("jwt-token");
     e.preventDefault();
 
     if (
-      nombre.trim() === "" ||
-      precio.trim() === "" ||
-      cantidad.trim() === "" ||
-      descripcion.trim() === ""
+      !name ||
+      price == 0 ||
+      quantity == 0
     ) {
+      // toast.success("Error: los campos no pueden estar vacios")
+      console.log("Error: los campos no pueden estar vacios");
+      
       setError(true);
       return;
     }
 
-    //Eliminar el mensaje previo
     setError(false);
 
-    products.id = uuidv4();
 
-    crearProductos(products);
-
-
-    //Reiniciar el form
-    setProducts({
-      nombre: "",
-      precio: "",
-      cantidad: "",
-      descripcion: "",
-    });
-
-  }
-
-  
-
-    return (
-            <form onSubmit={submitProducto}>
-              <div>
-                <label>
-                  Nombre del Producto
-                </label>
-                <input
-                  type="text"
-                  name="nombre"
-                  placeholder="Coca-Cola"
-                  className="input input-name"
-                  value={nombre}
-                  onChange={actualizarEstado}
-                  required
-                />
-
-                <br />
-
-                <label>Precio *</label>
-                <input
-                  type="text"
-                  name="precio"
-                  placeholder="$ 0"
-                  value={precio}
-                  onChange={actualizarEstado}
-                  required
-                />
-                <br />
-
-
-                <label htmlFor="cantidad">Cantidad</label>
-                <input
-                  type="number"
-                  name="cantidad"
-                  placeholder="0"
-                  value={cantidad}
-                  onChange={actualizarEstado}
-                  required
-                />
-                <br />
-
-             
-                <label>Descripción</label>
-                <input
-                  type="text"
-                  name="descripcion"
-                  value={descripcion}
-                  onChange={actualizarEstado}
-                />
-
-                <br />
-              </div>
-
-              <button type="submit" className="btn btn-outline-success">
-                CREAR
-              </button>
-            </form>
-    );
+    // Enviar el producto al backend
+    const response = await axios
+      .post(`${import.meta.env.VITE_BACKEND_URL}/products`, products, {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${t}`,
+        }
+      })
+      .then((response) => {
+        console.log(response.data); // Maneja la respuesta del backend
+        crearProductos(products);
+        setProducts({
+          nombre: "",
+          precio: "",
+          cantidad: "",
+          descripcion: ""
+        });
+        // toast.success("Producto registrado existosamente")
+        console.log("Producto registrado existosamente");
+        
+      })
+      
+      .catch((error) => {
+        console.error(error); 
+        console.log(error.response);
+        
+        // toast.error("ERROR: "+ error.response.data.data.error)
+        // Maneja los errores en caso de que ocurran
+      });
   };
+
+  return (
+    <form onSubmit={submitProducto}>
+      {/* <Toaster />  */}
+           <div>
+        <label>Nombre del Producto</label>
+        <input
+          type="text"
+          name="name"
+          placeholder="Coca-Cola"
+          className="input input-name"
+          value={name}
+          onChange={actualizarEstado}
+          required
+        />
+
+        <br />
+
+        <label>Precio *</label>
+        <input
+          type="number"
+          name="price"
+          placeholder="$ 0"
+          value={price}
+          onChange={actualizarEstado}
+         
+        />
+        <br />
+
+        <label htmlFor="cantidad">Cantidad</label>
+        <input
+          type="number"
+          name="quantity"
+          placeholder="0"
+          value={quantity}
+          onChange={actualizarEstado}
+          required
+        />
+        <br />
+
+        <label>Descripción</label>
+        <input
+          type="text"
+          name="description"
+          value={description}
+          onChange={actualizarEstado}
+        />
+
+        <br />
+      </div>
+
+      <button type="submit" className="btn btn-outline-success">
+        CREAR
+      </button>
+    </form>
+  );
+};
 
 export default AddProducts;
