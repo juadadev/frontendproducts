@@ -1,9 +1,14 @@
 
-import BotonAgregarProductos from "../components/BotonAgregarProductos";
 import { useState, useEffect } from "react";
-import { Table, Button } from "reactstrap";
-import EditarProductos from "../components/EditarProductos";
+// import { Table, Button} from "reactstrap";
+
 import axios from "axios";
+
+import Modal from "../components/Modal/Modal";
+import { Header_2 } from "./Header_";
+import { Table } from "../components/Table";
+import { Card } from "../components/Card";
+
 
 const Header = () => {
 
@@ -12,7 +17,8 @@ const Header = () => {
 
   const [selectProduct, setSelectProduct] = useState([])
   const [editarForm, setEditarForm] = useState(false);
-  const [cerrarFormulario, setCerrarForm] = useState(false);
+
+
   const [filtroNombre, setFiltroNombre] = useState(""); // Nuevo estado para el filtro de búsqueda
 
   useEffect(() => {
@@ -30,7 +36,7 @@ const Header = () => {
 
       setProductos(response.data);
       console.log(response.data);
-      
+
 
 
     } catch (error) {
@@ -39,10 +45,6 @@ const Header = () => {
     }
   }
 
-  //Funcion que toma los productos actuales y agregue uno nuevo
-  const agregarProducto = (producto) => {
-    setProductos([...productos, producto])
-  };
 
   const cerrarModalActualizar = () => {
     setEditarForm(false);
@@ -56,11 +58,11 @@ const Header = () => {
       quantity: elemento.quantity,
       description: elemento.description,
     });
-    console.log("FormularioDatos --> "+ selectProduct.name);
-    console.log("id --> "+ elemento.id);
-    
-    
-    setEditarForm(true);
+    console.log("FormularioDatos --> " + selectProduct.name);
+    console.log("id --> " + elemento.id);
+
+
+    setEditarForm(true)
 
   };
 
@@ -85,11 +87,16 @@ const Header = () => {
 
   };
 
-  
+
 
   const titulo = productos.length === 0 ? 'No hay Productos' : '';
 
-  const totalProductos = productos.length;
+  const totalProductos = productos.reduce((total ,producto) => {
+    return total + producto.quantity;
+  }, 0);
+
+
+
   const costoTotal = productos.reduce((total, producto) => {
     return total + producto.price * producto.quantity;
   }, 0);
@@ -101,84 +108,24 @@ const Header = () => {
 
   const productosFiltrados = filtrarProductosPorNombre(productos, filtroNombre);
   return (
-    <>
-      <nav className="navbar bg-body-tertiary">
-        <div className="container-fluid">
-          <a className="navbar-brand" href="#">
-            Inventario
-          </a>
-          <nav className="navbar bg-body-tertiary">
-            <div>
-              <BotonAgregarProductos agregarProducto={agregarProducto} />
-            </div>
-          </nav>
-        </div>
-      </nav>
-      <div className="grilla">
-        <input
-          type="text"
-          placeholder="Buscar por nombre..."
-          value={filtroNombre}
-          onChange={(e) => setFiltroNombre(e.target.value)}
-        />
+    <div className="p-4">
 
-      <div className="card-1">
-        <h3>
-          Total de productos <i className="fa-solid fa-boxes-stacked"></i>
-        </h3>
-        <p className="card-info">
-          <i className="fas fa-2x fa-shopping-cart"></i>
-          {totalProductos}
-        </p>
+      <Header_2 products={productos} setProducts={setProductos} editForm={editarForm} />
+      <div className="flex flex-row pt-20 space-x-4">
+        <Card name={"Total de Productos"} total={totalProductos} image="fa-solid fa-boxes-stacked" />
+
+        <Card name={"Costo total de Productos"} total={costoTotal} image="fa-sharp fa-solid fa-sack-dollar" symbol="$"  />
       </div>
 
-      <div className="card-1">
-        <h3>
-          Costo total de productos <i className="fas fa-dollar-sign"></i>
-        </h3>
-        <p className="card-info">
-          <i className="fa-sharp fa-solid fa-sack-dollar"></i>${costoTotal}
-        </p>
-      </div>
 
-   
 
-        <Table>
-          <thead>
-            <tr>
-              <th data-titulo="nombre">Nombre del Producto</th>
-              <th data-titulo="Precio">Precio</th>
-              <th data-titulo="Cantidad">Stock</th>
-              <th data-titulo="Descripcion">Descripción</th>
-              <th data-titulo="Acciones">Acciones</th>
-            </tr>
-          </thead>
-          
-          <tbody>
-            {productosFiltrados.map((elemento) => (
-              <tr key={elemento.id}>
-                <td>{elemento.name}</td>
-                <td>{elemento.price}</td>
-                <td>{elemento.quantity}</td>
-                <td>{elemento.description}</td>
-                <td>
-                  <Button className="mr-3" color="primary" onClick={() => seleccionarElemento(elemento)}>
-                    Editar
-                  </Button>
-                  <Button color="danger" onClick={() => eliminarProducto(elemento.id)}>
-                    Eliminar
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      </div>
-      {editarForm && <EditarProductos cerrarModalActualizar={cerrarModalActualizar} selectProduct={selectProduct} products={productos} setProducts={setSelectProduct} />}
+      <Table productsFiltered={productosFiltrados} filterName={filtroNombre} setFilterName={setFiltroNombre} selectItem={seleccionarElemento} deleteProduct={eliminarProducto} />
+
+      {editarForm && <Modal closeModal={cerrarModalActualizar} selectProduct={selectProduct} setProducts={setProductos} products={productos} isEdit={editarForm} />}
 
 
 
-    </>
+    </div>
 
   );
 }

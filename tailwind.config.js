@@ -5,7 +5,11 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        'backdrop-gradient': 'background: linear-gradient(#000d, #000a)'
+      },
+    },
   },
   plugins: [],
 }
