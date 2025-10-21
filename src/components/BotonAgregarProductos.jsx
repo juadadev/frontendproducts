@@ -1,17 +1,13 @@
-import React from "react";
 import { useState } from "react";
-import AddProducts from "../pages/AddProducts";
 import "../style/ButtonEvents.css";
 import Modal from "./Modal/Modal";
 
-const BotonAgregarProductos = ({ product,  setProducts, isEdit }) => {
+const BotonAgregarProductos = ({ product, setProducts, isEdit }) => {
   const [formularioVisible, setFormularioVisible] = useState(false);
-
-
 
   const HandleClick = () => {
     setFormularioVisible({
-      formularioVisible: true
+      formularioVisible: true,
     });
   };
   const cerrarFormulario = () => {
@@ -27,9 +23,13 @@ const BotonAgregarProductos = ({ product,  setProducts, isEdit }) => {
         Agregar Producto
       </button>
       {formularioVisible && (
-        <Modal closeModal={cerrarFormulario} products={product} setProducts={setProducts} isEdit={isEdit} />
+        <Modal
+          closeModal={cerrarFormulario}
+          products={product}
+          setProducts={setProducts}
+          isEdit={isEdit}
+        />
       )}
-
     </>
   );
 };

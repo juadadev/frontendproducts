@@ -1,23 +1,30 @@
-import React from 'react'
-import ModalHeader from './ModalHeader'
-import ProductForm from '../ProductForm'
+import ModalHeader from "./ModalHeader";
+import ProductForm from "../ProductForm";
 
-const Modal = ({ closeModal, selectProduct, setProducts, isEdit, products }) => {
+const Modal = ({
+  closeModal,
+  selectProduct,
+  setProducts,
+  isEdit,
+  products,
+}) => {
   return (
-    <dialog open className='fondo-difuminado'>
-        <div className="relative p-4 w-full max-w-md max-h-full">
+    <dialog open className="fondo-difuminado">
+      <div className="relative p-4 w-full max-w-md max-h-full">
         <div className="relative bg-white rounded-lg shadow-sm">
-            <ModalHeader closeModal={closeModal} isEdit={isEdit} />
+          <ModalHeader closeModal={closeModal} isEdit={isEdit} />
 
-            <ProductForm closeModal={closeModal}
+          <ProductForm
+            closeModal={closeModal}
             selectProduct={selectProduct}
             setProducts={setProducts}
             isEdit={isEdit}
-            products={products}/>
+            products={products}
+          />
         </div>
-        </div>
+      </div>
     </dialog>
-  )
-}
+  );
+};
 
-export default Modal
+export default Modal;

@@ -1,16 +1,11 @@
-
-import './style/App.css';
-import Header from './containers/Header';
-
+import Header from "./containers/Header";
 
 function App() {
-    return (
-        <>
-            <Header />
-        </>
-    );
-    
-  
+  return (
+    <>
+      <Header />
+    </>
+  );
 }
 
-export default App
+export default App;
