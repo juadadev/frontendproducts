@@ -15,8 +15,7 @@ COPY src ./src
 COPY index.html ./
 
 # Instalar dependencias y construir
-RUN npm install
-RUN npm run build
+RUN npm install && npm run build
 
 # Etapa 2: Servidor estático con NGINX
 FROM nginx:alpine
